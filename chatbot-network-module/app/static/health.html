@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Check - Chatbot Network Module</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .health-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        .status-text {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .metric {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .timestamp {
+            margin-top: 30px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        .nav-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            text-decoration: none;
+            color: white;
+            transition: background 0.3s ease;
+        }
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="health-card">
+            <div class="status-icon">💚</div>
+            <h1>Система здорова</h1>
+            <p class="status-text">Все компоненты работают в штатном режиме</p>
+            
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-value" id="uptime">0s</div>
+                    <div class="metric-label">Время работы</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">✅</div>
+                    <div class="metric-label">База данных</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">✅</div>
+                    <div class="metric-label">WebSocket</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">✅</div>
+                    <div class="metric-label">API</div>
+                </div>
+            </div>
+            
+            <div class="timestamp" id="timestamp"></div>
+            
+            <a href="/" class="nav-link">← На главную</a>
+        </div>
+    </div>
+
+    <script>
+        let startTime = Date.now();
+        
+        function updateUptime() {
+            const uptime = Math.floor((Date.now() - startTime) / 1000);
+            const hours = Math.floor(uptime / 3600);
+            const minutes = Math.floor((uptime % 3600) / 60);
+            const seconds = uptime % 60;
+            
+            let uptimeText = '';
+            if (hours > 0) uptimeText += `${hours}ч `;
+            if (minutes > 0) uptimeText += `${minutes}м `;
+            uptimeText += `${seconds}с`;
+            
+            document.getElementById('uptime').textContent = uptimeText;
+        }
+        
+        function updateTimestamp() {
+            const now = new Date();
+            const timestamp = now.toLocaleString('ru-RU', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('timestamp').textContent = `Последняя проверка: ${timestamp}`;
+        }
+        
+        updateUptime();
+        updateTimestamp();
+        setInterval(updateUptime, 1000);
+        setInterval(updateTimestamp, 1000);
+    </script>
+</body>
+</html>

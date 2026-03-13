@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Test - Chatbot Network Module</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .ws-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .ws-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .ws-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .ws-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+        .status-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        .connected { background: #4CAF50; }
+        .disconnected { background: #f44336; }
+        .connecting { background: #FF9800; }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+        .chat-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .message.sent {
+            background: rgba(33, 150, 243, 0.3);
+            margin-left: auto;
+            text-align: right;
+        }
+        .message.received {
+            background: rgba(76, 175, 80, 0.3);
+            margin-right: auto;
+        }
+        .message-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+        .message-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+        .message-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .send-button {
+            padding: 12px 24px;
+            background: rgba(33, 150, 243, 0.3);
+            border: 1px solid rgba(33, 150, 243, 0.5);
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+        .send-button:hover:not(:disabled) {
+            background: rgba(33, 150, 243, 0.5);
+        }
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        .control-button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+        .control-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .nav-links {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-link {
+            display: inline-block;
+            margin: 0 10px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            text-decoration: none;
+            color: white;
+            transition: background 0.3s ease;
+        }
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .connection-info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="ws-header">
+            <h1>🔌 WebSocket Тест</h1>
+            <p>Проверка WebSocket соединения в реальном времени</p>
+        </div>
+
+        <div class="ws-card">
+            <div class="connection-status">
+                <span class="status-dot disconnected" id="statusDot"></span>
+                <span id="statusText">Отключено</span>
+            </div>
+
+            <div class="connection-info">
+                <div>WebSocket URL: ws://localhost:8000/ws</div>
+                <div>Статус: <span id="wsStatus">Закрыто</span></div>
+                <div>Последнее действие: <span id="lastAction">Нет</span></div>
+            </div>
+
+            <div class="controls">
+                <button class="control-button" onclick="connectWebSocket()">🔗 Подключиться</button>
+                <button class="control-button" onclick="disconnectWebSocket()">🔌 Отключиться</button>
+                <button class="control-button" onclick="sendPing()">📡 Ping</button>
+                <button class="control-button" onclick="clearMessages()">🗑️ Очистить</button>
+            </div>
+
+            <div class="chat-container">
+                <div class="messages" id="messages"></div>
+                <div class="input-area">
+                    <input type="text" class="message-input" id="messageInput" placeholder="Введите сообщение..." disabled>
+                    <button class="send-button" id="sendButton" onclick="sendMessage()" disabled>Отправить</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">← Главная</a>
+            <a href="/health" class="nav-link">Health</a>
+            <a href="/api" class="nav-link">API</a>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+
+        function updateStatus(connected) {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const wsStatus = document.getElementById('wsStatus');
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+
+            if (connected) {
+                statusDot.className = 'status-dot connected';
+                statusText.textContent = 'Подключено';
+                wsStatus.textContent = 'Открыто';
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+            } else {
+                statusDot.className = 'status-dot disconnected';
+                statusText.textContent = 'Отключено';
+                wsStatus.textContent = 'Закрыто';
+                messageInput.disabled = true;
+                sendButton.disabled = true;
+            }
+        }
+
+        function updateLastAction(action) {
+            document.getElementById('lastAction').textContent = new Date().toLocaleTimeString('ru-RU');
+        }
+
+        function addMessage(text, type = 'received') {
+            const messages = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const time = new Date().toLocaleTimeString('ru-RU');
+            messageDiv.innerHTML = `
+                <div>${text}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function connectWebSocket() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                addMessage('Уже подключено к WebSocket', 'received');
+                return;
+            }
+
+            updateLastAction('Подключение');
+            addMessage('Подключение к WebSocket...', 'received');
+            
+            try {
+                ws = new WebSocket('ws://localhost:8000/ws');
+                
+                ws.onopen = function(event) {
+                    updateStatus(true);
+                    addMessage('✅ WebSocket соединение установлено', 'received');
+                    updateLastAction('Подключено');
+                    reconnectAttempts = 0;
+                };
+                
+                ws.onmessage = function(event) {
+                    addMessage(`📨 Получено: ${event.data}`, 'received');
+                    updateLastAction('Сообщение получено');
+                };
+                
+                ws.onclose = function(event) {
+                    updateStatus(false);
+                    addMessage(`❌ WebSocket соединение закрыто (код: ${event.code})`, 'received');
+                    updateLastAction('Отключено');
+                    
+                    // Автоматическое переподключение
+                    if (reconnectAttempts < maxReconnectAttempts) {
+                        reconnectAttempts++;
+                        addMessage(`🔄 Попытка переподключения (${reconnectAttempts}/${maxReconnectAttempts})...`, 'received');
+                        setTimeout(connectWebSocket, 3000);
+                    }
+                };
+                
+                ws.onerror = function(error) {
+                    addMessage('❌ Ошибка WebSocket соединения', 'received');
+                    updateLastAction('Ошибка');
+                };
+                
+            } catch (error) {
+                addMessage(`❌ Ошибка подключения: ${error.message}`, 'received');
+                updateStatus(false);
+            }
+        }
+
+        function disconnectWebSocket() {
+            if (ws) {
+                updateLastAction('Отключение');
+                ws.close();
+                ws = null;
+                addMessage('🔌 WebSocket соединение закрыто вручную', 'received');
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message && ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(message);
+                addMessage(message, 'sent');
+                input.value = '';
+                updateLastAction('Сообщение отправлено');
+            }
+        }
+
+        function sendPing() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send('ping');
+                addMessage('📡 Ping отправлен', 'sent');
+                updateLastAction('Ping отправлен');
+            } else {
+                addMessage('❌ Нет активного WebSocket соединения', 'received');
+            }
+        }
+
+        function clearMessages() {
+            document.getElementById('messages').innerHTML = '';
+            addMessage('💬 Чат очищен', 'received');
+        }
+
+        // Обработка Enter в поле ввода
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Автоподключение при загрузке страницы
+        window.addEventListener('load', function() {
+            setTimeout(connectWebSocket, 1000);
+        });
+    </script>
+</body>
+</html>

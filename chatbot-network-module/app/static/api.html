@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API - Chatbot Network Module</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .api-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .api-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .api-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .api-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .section-title .icon {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        .endpoint-list {
+            list-style: none;
+        }
+        .endpoint-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        .endpoint-item:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .method {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 15px;
+            min-width: 60px;
+            text-align: center;
+        }
+        .get { background: #4CAF50; }
+        .post { background: #FF9800; }
+        .put { background: #2196F3; }
+        .delete { background: #f44336; }
+        .ws { background: #9C27B0; }
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            flex: 1;
+        }
+        .endpoint-description {
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+        .try-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+        .try-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .response-area {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .nav-links {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-link {
+            display: inline-block;
+            margin: 0 10px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            text-decoration: none;
+            color: white;
+            transition: background 0.3s ease;
+        }
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+        }
+        .operational { background: #4CAF50; }
+        .testing { background: #FF9800; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="api-header">
+            <h1>🔧 API Эндпоинты</h1>
+            <p>Доступные API методы для взаимодействия с чат-ботом</p>
+        </div>
+
+        <div class="api-section">
+            <h2 class="section-title">
+                <span class="icon">💬</span>
+                Сообщения
+                <span class="status-badge operational">Работает</span>
+            </h2>
+            <ul class="endpoint-list">
+                <li class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-path">/api/v1/messages</span>
+                        <button class="try-button" onclick="tryEndpoint(this, 'GET', '/api/v1/messages')">Попробовать</button>
+                    </div>
+                    <p class="endpoint-description">Получить список всех сообщений</p>
+                    <div class="response-area"></div>
+                </li>
+                <li class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="endpoint-path">/api/v1/messages</span>
+                        <button class="try-button" onclick="tryEndpoint(this, 'POST', '/api/v1/messages')">Попробовать</button>
+                    </div>
+                    <p class="endpoint-description">Отправить новое сообщение в чат</p>
+                    <div class="response-area"></div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="api-section">
+            <h2 class="section-title">
+                <span class="icon">🔌</span>
+                WebSocket
+                <span class="status-badge operational">Работает</span>
+            </h2>
+            <ul class="endpoint-list">
+                <li class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method ws">WS</span>
+                        <span class="endpoint-path">/ws</span>
+                        <button class="try-button" onclick="tryEndpoint(this, 'WS', '/ws')">Попробовать</button>
+                    </div>
+                    <p class="endpoint-description">WebSocket соединение для реального времени</p>
+                    <div class="response-area"></div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="api-section">
+            <h2 class="section-title">
+                <span class="icon">🏥</span>
+                Система
+                <span class="status-badge operational">Работает</span>
+            </h2>
+            <ul class="endpoint-list">
+                <li class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-path">/health</span>
+                        <button class="try-button" onclick="tryEndpoint(this, 'GET', '/health')">Попробовать</button>
+                    </div>
+                    <p class="endpoint-description">Проверка состояния системы</p>
+                    <div class="response-area"></div>
+                </li>
+                <li class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-path">/openapi.json</span>
+                        <button class="try-button" onclick="tryEndpoint(this, 'GET', '/openapi.json')">Попробовать</button>
+                    </div>
+                    <p class="endpoint-description">OpenAPI спецификация</p>
+                    <div class="response-area"></div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">← Главная</a>
+            <a href="/health" class="nav-link">Health</a>
+            <a href="/docs" class="nav-link">Swagger Docs</a>
+        </div>
+    </div>
+
+    <script>
+        async function tryEndpoint(button, method, path) {
+            const responseArea = button.parentElement.parentElement.querySelector('.response-area');
+            responseArea.style.display = 'block';
+            responseArea.innerHTML = '⏳ Загрузка...';
+            
+            try {
+                const options = {
+                    method: method === 'WS' ? 'GET' : method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                
+                if (method === 'POST') {
+                    options.body = JSON.stringify({
+                        message: 'Test message from API interface',
+                        user_id: 'demo_user',
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                
+                const response = await fetch(path, options);
+                const data = await response.json();
+                
+                responseArea.innerHTML = `
+                    <div style="color: #4CAF50; margin-bottom: 10px;">✅ Успешно (HTTP ${response.status})</div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                responseArea.innerHTML = `
+                    <div style="color: #f44336; margin-bottom: 10px;">❌ Ошибка</div>
+                    <div>${error.message}</div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
